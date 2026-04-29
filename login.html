@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg" href="/favicon.svg">
+    <link rel="stylesheet" href="index.css">
+    <title>User Login</title>
+</head>
+
+<body class="centerDiv">
+    <header>
+        <nav>
+            <a href="/index.html">
+            <img class="navTypeface" src="images/typeface.svg" alt="eLearn Academy Typeface"/>
+            </a>
+            <ul class="navOptions">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/course.html">Courses</a></li>
+                <li><a href="/query.html">Contact Us</a></li>
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/registration.html"><button class="btn_outline">Sign Up</button></a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <div class="formBox">
+        <h1>User Login</h1>
+        
+        <form class="formLayout" id="loginForm">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required><br>
+
+            <button class="btn_solid" type="submit">Login</button>
+        </form>
+
+        <p id="statusMessage" style="text-align: center; margin-top: 10px; font-weight: bold;"></p>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Stop page reload
+
+            // Gather the login credentials
+            const loginData = {
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value
+            };
+
+            try {
+                // Send to your Node.js login endpoint
+                const response = await fetch('http://localhost:3000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(loginData)
+                });
+
+                const result = await response.json();
+                const statusMessage = document.getElementById('statusMessage');
+
+                if (response.ok) {
+                    statusMessage.innerText = "Login successful! Redirecting...";
+                    statusMessage.style.color = "green";
+                    
+                    // Redirect the user to the homepage after 1 second
+                    setTimeout(() => {
+                        window.location.href = "/index.html"; 
+                    }, 1000);
+                } else {
+                    statusMessage.innerText = "Error: " + result.message;
+                    statusMessage.style.color = "red";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('statusMessage').innerText = "Failed to connect to the server.";
+                document.getElementById('statusMessage').style.color = "red";
+            }
+        });
+    </script>
+</body>
+</html>

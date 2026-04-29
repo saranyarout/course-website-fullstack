@@ -3,13 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Online Courses</title>
+    <link rel="icon" type="image/svg" href="/favicon.svg">
+    <link rel="stylesheet" href="index.css">
+    <title>Our Courses</title>
+    <style>
+        /* A little extra CSS just to make the course cards look nice */
+        .course-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px;
+            justify-content: center;
+        }
+        .course-card {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 20px;
+            width: 300px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            background-color: white;
+        }
+        .course-card h3 { margin-top: 0; color: #333; }
+        .price-tag { font-weight: bold; color: green; font-size: 1.2em; }
+    </style>
 </head>
+
 <body>
-    <h1>Available Courses</h1>
-    <ul>
-        <li>Course 1 </li>
-        <li>Course 2 </li>
-    </ul>
+    <header>
+        <nav>
+            <a href="/index.html">
+            <img class="navTypeface" src="images/typeface.svg" alt="eLearn Academy Typeface"/>
+            </a>
+            <ul class="navOptions">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/course.html">Courses</a></li>
+                <li><a href="/query.html">Contact Us</a></li>
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/registration.html"><button class="btn_outline">Sign Up</button></a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <div style="text-align: center; padding: 20px;">
+        <h1>Available Courses</h1>
+        <p id="loadingMessage">Loading courses...</p>
+    </div>
+
+    <div class="course-grid" id="courseContainer"></div>
+
+    <script>
+        // Run this function automatically when the page loads
+        window.onload = async function() {
+            try {
+                // Ask the Node.js server for the courses
+                const response = await fetch('http://localhost:3000/api/courses');
+                const courses = await response.json();
+                
+                const container = document.getElementById('courseContainer');
+                const loadingMessage = document.getElementById('loadingMessage');
+                
+                // Remove the loading text
+                loadingMessage.style.display = 'none';
+
+                // Loop through the data and build HTML for each course
+                courses.forEach(course => {
+                    const card = document.createElement('div');
+                    card.className = 'course-card';
+                    
+                    card.innerHTML = `
+                        <h3>${course.title}</h3>
+                        <p>${course.description}</p>
+                        <p><strong>Duration:</strong> ${course.duration}</p>
+                        <p class="price-tag">$${course.price}</p>
+                        <button class="btn_solid" style="width: 100%;">Enroll Now</button>
+                    `;
+                    
+                    container.appendChild(card);
+                });
+
+            } catch (error) {
+                console.error("Error fetching courses:", error);
+                document.getElementById('loadingMessage').innerText = "Failed to load courses. Is the server running?";
+                document.getElementById('loadingMessage').style.color = "red";
+            }
+        };
+    </script>
 </body>
 </html>

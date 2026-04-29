@@ -3,15 +3,82 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Query Form</title>
+    <link rel="icon" type="image/svg" href="/favicon.svg">
+    <link rel="stylesheet" href="index.css">
+    <title>Contact Us</title>
 </head>
-<body>
-    <h1>Submit Query</h1>
-    <form action="submit_query.php" method="post">
-        <label for="query_text">Your Query:</label>
-        <textarea name="query_text" rows="4" required></textarea><br>
 
-        <input type="submit" value="Submit Query">
-    </form>
+<body class="centerDiv">
+    <header>
+        <nav>
+            <a href="/index.html">
+            <img class="navTypeface" src="images/typeface.svg" alt="eLearn Academy Typeface"/>
+            </a>
+            <ul class="navOptions">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/course.html">Courses</a></li>
+                <li><a href="/query.html">Contact Us</a></li>
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/registration.html"><button class="btn_outline">Sign Up</button></a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <div class="formBox">
+        <h1>Got a Query? Let us know!</h1>
+        
+        <form class="formLayout" id="contactForm">
+            <label for="name">Your Name:</label>
+            <input type="text" id="name" required><br>
+
+            <label for="email">Your Email:</label>
+            <input type="email" id="email" required><br>
+
+            <label for="message">Your Message:</label>
+            <textarea id="message" rows="5" required style="width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc;"></textarea><br><br>
+
+            <button class="btn_solid" type="submit">Send Message</button>
+        </form>
+
+        <p id="statusMessage" style="text-align: center; margin-top: 10px; font-weight: bold;"></p>
+    </div>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Stop page reload
+
+            // Gather the form data
+            const messageData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                // Send to your backend
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(messageData)
+                });
+
+                const result = await response.json();
+                const statusMessage = document.getElementById('statusMessage');
+
+                if (response.ok) {
+                    statusMessage.innerText = result.message;
+                    statusMessage.style.color = "green";
+                    this.reset(); // Clear the form
+                } else {
+                    statusMessage.innerText = "Error: " + result.message;
+                    statusMessage.style.color = "red";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('statusMessage').innerText = "Failed to send message.";
+                document.getElementById('statusMessage').style.color = "red";
+            }
+        });
+    </script>
 </body>
 </html>

@@ -3,34 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg" href="/favicon.svg">
+    <link rel="stylesheet" href="index.css">
     <title>User Registration</title>
 </head>
-<style>
-    body{
-        background-color: #0c0116;
-        color: white;
-        display: grid;
-        place-items: center;
-    }
-</style>
-<body>
-    <div id="dashboard">
-    <h1>User Registration</h1>
-    <form action="register.php" method="post">
-        <label for="name">Name:</label>
-        <input type="text" name="name" required><br>
 
-        <label for="email">Email:</label>
-        <input type="email" name="email" required><br>
+<body class="centerDiv">
+    <header>
+        <nav>
+            <a href="/index.html">
+            <img class="navTypeface" src="images/typeface.svg" alt="eLearn Academy Typeface"/>
+            </a>
+            <ul class="navOptions">
+                <li><a href="/index.html">Home</a></li>
+                <li><a href="/course.html">Courses</a></li>
+                <li><a href="/query.html">Contact Us</a></li>
+                <li><a href="/login.html">Login</a></li>
+                <li><a href="/registration.html"><button class="btn_outline">Sign Up</button></a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <div class="formBox">
+        <h1>User Registration</h1>
+        
+        <form class="formLayout" id="registrationForm">
+            
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required><br>
 
-        <label for="password">Password (min 8 characters):</label>
-        <input type="password" name="password" minlength="8" required><br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br>
 
-        <label for="course_code">Course Code:</label>
-        <input type="text" name="course_code" required><br>
+            <label for="password">Password (min 8 characters):</label>
+            <input type="password" id="password" name="password" minlength="8" required><br>
 
-        <input type="submit" value="Register">
-    </form>
+            <label for="course_code">Course Code:</label>
+            <input type="text" id="course_code" name="course_code" required><br>
+
+            <button class="btn_solid" type="submit">Register</button>
+        </form>
+
+        <p id="statusMessage" style="text-align: center; margin-top: 10px; font-weight: bold;"></p>
     </div>
+
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); // Stops the page from refreshing
+
+            // Gather the data, including the new course_code
+            const newStudent = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                password: document.getElementById('password').value,
+                course_code: document.getElementById('course_code').value
+            };
+
+            try {
+                // Send data to your Node.js server
+                const response = await fetch('http://localhost:3000/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newStudent)
+                });
+
+                const result = await response.json();
+                const statusMessage = document.getElementById('statusMessage');
+
+                if (response.ok) {
+                    statusMessage.innerText = "Registration successful!";
+                    statusMessage.style.color = "green";
+                    this.reset(); // Clear the form fields
+                } else {
+                    statusMessage.innerText = "Error: " + result.message;
+                    statusMessage.style.color = "red";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                document.getElementById('statusMessage').innerText = "Failed to connect to the server.";
+                document.getElementById('statusMessage').style.color = "red";
+            }
+        });
+    </script>
 </body>
 </html>
